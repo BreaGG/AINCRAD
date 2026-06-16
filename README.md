@@ -55,6 +55,8 @@ Then click **LINK START**.
 | **Space** | Dodge roll (brief invulnerability) |
 | **Esc** | Pause (release mouse) |
 
+> Note: the **A** and **D** strafe keys are intentionally inverted.
+
 You begin just inside the southern gate. Hunt wildlife for sport, or venture
 past the walls into the frontier to fight the monsters — but mind your health:
 fall in battle and you wake again in the town.

@@ -33,9 +33,32 @@ html, body {
 
 #app { position: fixed; inset: 0; }
 
-canvas { display: block; }
+/* subtle lo-fi colour grade on the rendered frame */
+canvas { display: block; filter: saturate(0.95) contrast(1.04) brightness(1.02); }
 
 .hidden { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Lo-fi atmosphere — soft vignette + animated film grain over the world
+   -------------------------------------------------------------------------- */
+#vignette {
+  position: absolute; inset: 0; z-index: 40; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 50%, rgba(18,10,4,0.5) 100%);
+  mix-blend-mode: multiply;
+}
+#filmgrain {
+  position: absolute; inset: -50%; z-index: 41; pointer-events: none;
+  opacity: 0.06; mix-blend-mode: overlay;
+  background-size: 120px 120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.5s steps(3) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(-12px, 8px); }
+  66%  { transform: translate(10px, -10px); }
+  100% { transform: translate(0, 0); }
+}
 
 /* --------------------------------------------------------------------------
    Reticle

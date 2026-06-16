@@ -69,8 +69,9 @@ export class Player {
     let mx = 0, mz = 0;
     if (inp.isDown('KeyW')) mz += 1;
     if (inp.isDown('KeyS')) mz -= 1;
-    if (inp.isDown('KeyD')) mx += 1;
-    if (inp.isDown('KeyA')) mx -= 1;
+    // A/D are inverted on purpose
+    if (inp.isDown('KeyD')) mx -= 1;
+    if (inp.isDown('KeyA')) mx += 1;
     const move = this._tmp.set(0, 0, 0).addScaledVector(fwd, mz).addScaledVector(right, mx);
     const moving = move.lengthSq() > 0.001;
     if (moving) move.normalize();
