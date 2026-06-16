@@ -1,0 +1,23 @@
+{
+  "name": "aincrad-floor-1",
+  "version": "1.0.0",
+  "description": "A browser game inspired by Aincrad from Sword Art Online, built with Three.js & WebGL.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 .",
+    "dev": "npx --yes serve -l 5173 .",
+    "serve:python": "python3 -m http.server 5173",
+    "test": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "threejs",
+    "webgl",
+    "game",
+    "sword-art-online",
+    "aincrad"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "three": "^0.160.0"
+  }
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AINCRAD · Floor 1 — The Town of Beginnings</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="preconnect" href="https://unpkg.com" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- WebGL canvas is injected here by the renderer -->
+
+    <!-- Crosshair / reticle -->
+    <div id="reticle" class="hidden"></div>
+
+    <!-- In-world projected labels (names, health bars, damage) -->
+    <div id="world-ui"></div>
+
+    <!-- Heads up display -->
+    <div id="hud" class="hidden">
+      <div id="vitals">
+        <div class="bar hp">
+          <span class="bar-label">HP</span>
+          <div class="bar-track"><div id="hp-fill" class="bar-fill"></div></div>
+          <span id="hp-text" class="bar-text">100 / 100</span>
+        </div>
+        <div class="bar st">
+          <span class="bar-label">SP</span>
+          <div class="bar-track"><div id="st-fill" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="locator">
+        <div id="location-name">The Town of Beginnings</div>
+        <div id="compass"><span id="compass-dir">N</span></div>
+      </div>
+
+      <div id="log"></div>
+
+      <div id="controls-hint">
+        <b>WASD</b> move · <b>Shift</b> sprint · <b>Mouse</b> look ·
+        <b>L-Click</b> attack · <b>R-Click</b> guard · <b>Space</b> roll · <b>Esc</b> menu
+      </div>
+    </div>
+
+    <!-- Title screen -->
+    <div id="title">
+      <div class="title-inner">
+        <div class="title-kicker">SWORD ART ONLINE — inspired</div>
+        <h1 class="title-main">AINCRAD</h1>
+        <div class="title-sub">Floor 1 · The Town of Beginnings</div>
+        <p class="title-flavor">
+          A world enclosed within a colossal floating fortress. Grasslands and ancient
+          forests stretch beneath a ceiling lost in mist, where towns live on and the
+          great pillars hold up a sky that was never meant for you.
+        </p>
+        <button id="start-btn">LINK START</button>
+        <div class="title-controls">
+          <span><b>WASD</b> Move</span>
+          <span><b>Shift</b> Sprint</span>
+          <span><b>Mouse</b> Look</span>
+          <span><b>L-Click</b> Attack</span>
+          <span><b>R-Click</b> Guard</span>
+          <span><b>Space</b> Roll</span>
+        </div>
+        <div class="title-credit">An original tribute world · built with Three.js &amp; WebGL</div>
+      </div>
+    </div>
+
+    <!-- Pause menu -->
+    <div id="pause" class="overlay hidden">
+      <div class="overlay-inner">
+        <h2>PAUSED</h2>
+        <p class="overlay-flavor">The world waits, suspended between reality and dream.</p>
+        <button id="resume-btn">RETURN TO AINCRAD</button>
+        <div class="title-controls small">
+          <span><b>WASD</b> Move</span>
+          <span><b>Shift</b> Sprint</span>
+          <span><b>L-Click</b> Attack</span>
+          <span><b>R-Click</b> Guard</span>
+          <span><b>Space</b> Roll</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Death screen -->
+    <div id="death" class="overlay hidden">
+      <div class="overlay-inner">
+        <h2 class="death-title">YOU ARE DEAD</h2>
+        <p class="overlay-flavor">But this is not the end. The town remembers you.</p>
+        <button id="respawn-btn">RETURN TO THE TOWN</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading">
+      <div class="loader-ring"></div>
+      <div class="loader-text">Materializing the floor…</div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
