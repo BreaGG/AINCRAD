@@ -33,14 +33,19 @@ html, body {
 
 #app { position: fixed; inset: 0; }
 
-/* subtle lo-fi colour grade on the rendered frame */
-canvas { display: block; filter: saturate(0.95) contrast(1.04) brightness(1.02); }
+/* faded, slightly warm lo-fi colour grade on the rendered frame */
+canvas { display: block; filter: saturate(0.9) contrast(0.98) brightness(1.04); }
 
 .hidden { display: none !important; }
 
 /* --------------------------------------------------------------------------
-   Lo-fi atmosphere — soft vignette + animated film grain over the world
+   Lo-fi atmosphere — split-tone tint + soft vignette + animated film grain
    -------------------------------------------------------------------------- */
+#tint {
+  position: absolute; inset: 0; z-index: 39; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,176,110,0.14) 0%, rgba(255,210,150,0.04) 45%, rgba(64,120,140,0.16) 100%);
+  mix-blend-mode: soft-light;
+}
 #vignette {
   position: absolute; inset: 0; z-index: 40; pointer-events: none;
   background: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 50%, rgba(18,10,4,0.5) 100%);

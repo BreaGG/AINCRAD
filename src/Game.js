@@ -4,6 +4,10 @@
    =========================================================================== */
 
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { WORLD, TOWN } from './core/Config.js';
 import { Input } from './core/Input.js';
 import { Terrain } from './world/Terrain.js';
@@ -39,13 +43,26 @@ export class Game {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.getElementById('app').appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 6000);
     this.camera.position.set(TOWN.x, 40, TOWN.z + 80);
+
+    // ---- lo-fi post-processing: a soft dreamy bloom over the warm world ----
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    const bloom = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.5,  // strength
+      0.7,  // radius
+      0.82  // luminance threshold — only bright/emissive things glow
+    );
+    this.composer.addPass(bloom);
+    this.composer.addPass(new OutputPass());
+    this.bloom = bloom;
   }
 
   _buildWorld() {
@@ -129,6 +146,7 @@ export class Game {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.composer.setSize(window.innerWidth, window.innerHeight);
   }
 
   _loop() {
@@ -151,7 +169,7 @@ export class Game {
     this.environment.update(dt, elapsed, this.camera.position, this.player.pos);
 
     this.input.endFrame();
-    this.renderer.render(this.scene, this.camera);
+    this.composer.render();
 
     // HUD projection runs after render so camera matrices are current
     if (this.state === 'playing' || this.state === 'paused') {

@@ -75,10 +75,10 @@ export class Environment {
   }
 
   _buildLights() {
-    const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x4a5538, 0.65);
+    const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6a5740, 0.85);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(ATMOSPHERE.sunColor, 2.1);
+    const sun = new THREE.DirectionalLight(0xffe3b0, 1.75);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 1;

@@ -81,6 +81,9 @@ fall in battle and you wake again in the town.
   slash arcs and floating damage numbers.
 - **Atmosphere** — a custom gradient sky with a low sun, drifting clouds,
   floating motes of pollen, gentle water and wind-swayed grass.
+- **A real lo-fi look** — soft rounded low-poly characters and buildings (no
+  hard cubes), warm golden-hour light, a dreamy bloom glow, a faded split-tone
+  colour grade, film grain and a soft vignette.
 - **Stylised, asset-free art** — every character, building and tree is built
   procedurally from primitives, so there is nothing to download.
 

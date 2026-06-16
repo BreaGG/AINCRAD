@@ -31,6 +31,45 @@ function gableRoof(w, d, h, material) {
   return m;
 }
 
+/* A rounded rectangle footprint (in the XY shape plane). */
+function roundedRectShape(w, d, r) {
+  r = Math.min(r, w / 2, d / 2);
+  const x = -w / 2, y = -d / 2;
+  const s = new THREE.Shape();
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r);
+  s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d);
+  s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+/* A soft building block: rounded vertical corners + beveled top/bottom edges.
+   Footprint is w (x) by d (z); extruded to height h with its base at y = 0. */
+function roundedBuilding(w, d, h, r, material, bevel = 0.14) {
+  const shape = roundedRectShape(w, d, r);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.1, h - bevel * 2),
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+    curveSegments: 3,
+  });
+  geo.rotateX(-Math.PI / 2);            // stand the prism upright (extrude -> +Y)
+  geo.computeBoundingBox();
+  geo.translate(0, -geo.boundingBox.min.y, 0); // base at y = 0
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
 export class Town {
   constructor(terrain) {
     this.terrain = terrain;
@@ -112,25 +151,22 @@ export class Town {
     const plaster = Math.random() < 0.5 ? this.plaster : this.plaster2;
     const roofMat = Math.random() < 0.6 ? this.roof : this.roof2;
 
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), plaster);
-    walls.position.y = H / 2; walls.castShadow = true; walls.receiveShadow = true;
+    const walls = roundedBuilding(w, d, H, 0.8, plaster);
     g.add(walls);
 
-    // corner + sill beams (timber framing)
-    const cb = 0.4;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(cb, H, cb), this.beam);
-      beam.position.set(sx * (w / 2 - cb / 2), H / 2, sz * (d / 2 - cb / 2));
-      g.add(beam);
+    // a soft timber band between storeys (rounded, not a sharp box)
+    if (storeys === 2) {
+      const sill = roundedBuilding(w + 0.2, d + 0.2, 0.5, 0.25, this.beam);
+      sill.position.y = wallH - 0.25; g.add(sill);
     }
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.4, d + 0.1), this.beam);
-    sill.position.y = wallH; if (storeys === 2) g.add(sill);
 
-    // roof with eaves
+    // roof with eaves + a rounded ridge cap
     const roofH = rand(2.6, 4);
     const r = gableRoof(w + 1.1, d + 1.1, roofH, roofMat);
     r.position.y = H;
     g.add(r);
+    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, w + 1.2, 8), this.beam);
+    ridge.rotation.z = Math.PI / 2; ridge.position.y = H + roofH - 0.1; g.add(ridge);
 
     // door (on the facing side, +z)
     const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3, 0.3), this.wood);
@@ -177,14 +213,15 @@ export class Town {
     const bx = this.cx - 64, bz = this.cz - 6;
     this._house(bx, bz, Math.PI / 2);
     const forgeY = this.terrain.getHeight(bx + 7, bz);
-    const forge = new THREE.Mesh(new THREE.BoxGeometry(3, 2.4, 3), this.stoneDark);
-    forge.position.set(bx + 8, forgeY + 1.2, bz); forge.castShadow = true;
+    const forge = roundedBuilding(3, 3, 2.4, 0.6, this.stoneDark);
+    forge.position.set(bx + 8, forgeY, bz);
     this.group.add(forge);
     const ember = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 1.0, 1.6),
-      new THREE.MeshStandardMaterial({ color: 0xff5a1e, emissive: 0xff5a1e, emissiveIntensity: 1.6 })
+      new THREE.SphereGeometry(0.9, 10, 8),
+      new THREE.MeshStandardMaterial({ color: 0xff5a1e, emissive: 0xff5a1e, emissiveIntensity: 1.8 })
     );
-    ember.position.set(bx + 8, forgeY + 1.5, bz);
+    ember.scale.set(1, 0.6, 1);
+    ember.position.set(bx + 8, forgeY + 1.7, bz);
     this.group.add(ember);
     const anvil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.7), this.stoneDark);
     anvil.position.set(bx + 6, forgeY + 0.7, bz + 3); anvil.castShadow = true;
@@ -210,17 +247,16 @@ export class Town {
     // ---- Chapel with spire ----
     const cxp = this.cx - 4, czp = this.cz - 92;
     const cgy = this.terrain.getHeight(cxp, czp);
-    const chapel = new THREE.Mesh(new THREE.BoxGeometry(14, 12, 22), this.stone);
-    chapel.position.set(cxp, cgy + 6, czp); chapel.castShadow = true; chapel.receiveShadow = true;
+    const chapel = roundedBuilding(14, 22, 12, 1.3, this.stone);
+    chapel.position.set(cxp, cgy, czp);
     this.group.add(chapel);
     const cRoof = gableRoof(15, 23, 6, this.roof2);
     cRoof.position.set(cxp, cgy + 12, czp);
     this.group.add(cRoof);
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(6, 20, 6), this.stone);
-    tower.position.set(cxp, cgy + 10, czp + 11); tower.castShadow = true;
+    const tower = roundedBuilding(6, 6, 20, 1.1, this.stone);
+    tower.position.set(cxp, cgy, czp + 11);
     this.group.add(tower);
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(4.6, 9, 4), this.roof);
-    spire.rotation.y = Math.PI / 4;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(4.6, 9, 6), this.roof);
     spire.position.set(cxp, cgy + 24.5, czp + 11);
     this.group.add(spire);
     // rose window
